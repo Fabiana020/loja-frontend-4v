@@ -23,8 +23,16 @@ export class CarrinhoService {
   itens = signal<Item[]>([]);
 
   adicionar(item: Item) {
+    const existente = this.itens().find(
+      i => i.produto.id === item.produto.id
+  );
+
+  if (existente) {
+    this.aumentarQuantidade(existente.id);
+  } else {
     this.itens.update(itens => [...itens, item]);
   }
+}
 
   aumentarQuantidade(id: number) {
     this.itens.update(itens =>

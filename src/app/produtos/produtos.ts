@@ -1,23 +1,27 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ProdutoService } from '../services/produto-service';
+import { CarrinhoService, Produto } from '../carrinho-service';
+import { CarrinhoComponent } from '../carrinho/carrinho';
 
 @Component({
   selector: 'app-produtos',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, CarrinhoComponent],
   templateUrl: './produtos.html',
   styleUrl: './produtos.css'
 })
 export class ProdutosComponent implements OnInit {
 
-  produtos = signal<any[]>([]);
+  produtos = signal<Produto[]>([]);
+
+  carrinhoService = inject(CarrinhoService);
 
   constructor(private produtoService: ProdutoService) {}
 
   ngOnInit(): void {
     this.produtoService.obterProdutos().subscribe({
-      next: (dados: any) => {
+      next: (dados: Produto[]) => {
         this.produtos.set(dados);
       },
       error: (erro: any) => {
@@ -25,4 +29,13 @@ export class ProdutosComponent implements OnInit {
       }
     });
   }
+
+  adicionarAoCarrinho(produto: Produto) {
+    this.carrinhoService.adicionar({
+      id: produto.id,
+      produto: produto,
+      quantidade: 1
+    });
+  }
+
 }
